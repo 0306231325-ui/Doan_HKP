@@ -1,4 +1,4 @@
-import { CalendarDays, FileText, FolderTree, HandHeart, LayoutDashboard, ListChecks, MapPin, UsersRound } from 'lucide-react'
+import { Activity, CalendarDays, FileText, FolderTree, HandHeart, LayoutDashboard, ListChecks, MapPin, UsersRound } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 
 const cacMucQuanTri = [
@@ -10,6 +10,7 @@ const cacMucQuanTri = [
   { duongDan: '/admin/danh-muc', nhan: 'Quản lý danh mục', bieuTuong: FolderTree },
   { duongDan: '/admin/dia-diem', nhan: 'Quản lý địa điểm', bieuTuong: MapPin },
   { duongDan: '/admin/cau-hoi', nhan: 'Bộ câu hỏi', bieuTuong: ListChecks },
+  { duongDan: '/admin/hoat-dong', nhan: 'Quản lý hoạt động', bieuTuong: Activity },
 ]
 
 export default function useDieuHuongQuanTri() {

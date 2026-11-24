@@ -8,6 +8,7 @@ use App\Http\Controllers\DangTinController;
 use App\Http\Controllers\DanhMucController;
 use App\Http\Controllers\DiaDiemController;
 use App\Http\Controllers\QuanLyTinDangController;
+use App\Http\Controllers\QuanLyHoatDongController;
 use App\Http\Controllers\QuanLyYeuCauController;
 use App\Http\Controllers\ThongBaoController;
 use App\Http\Controllers\ThongTinCaNhanController;
@@ -61,6 +62,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::delete('/me/anh-dai-dien', [ThongTinCaNhanController::class, 'goAnhDaiDien'])->middleware('throttle:10,1');
     Route::get('/user', [AuthController::class, 'me']);
     Route::middleware('admin')->group(function () {
+        Route::get('/admin/hoat-dong/tin-dang', [QuanLyHoatDongController::class, 'tinDang']);
+        Route::get('/admin/hoat-dong/yeu-cau', [QuanLyHoatDongController::class, 'yeuCau']);
         Route::get('/admin/yeu-cau', [QuanLyYeuCauController::class, 'danhSach']);
         Route::get('/admin/lich-hen', [CuocHenController::class, 'danhSachQuanTri']);
         Route::get('/admin/yeu-cau/{id}', [QuanLyYeuCauController::class, 'chiTiet'])->whereNumber('id');

@@ -25,6 +25,7 @@ import TinDaDang from './pages/trang-ca-nhan/TinDaDang'
 import { AuthProvider, RequireAuth } from './auth/AuthContext'
 import AuthNotice from './auth/AuthNotice'
 import QuanLyNguoiDung from './pages/admin/nguoi-dung/QuanLyNguoiDung'
+import QuanLyHoatDong from './pages/admin/hoat-dong/QuanLyHoatDong'
 import TaoCuocHen from './pages/cuoc-hen/TaoCuocHen'
 import TrangCuocHen from './pages/cuoc-hen/TrangCuocHen'
 import LapLichHen, { ChonYeuCauHen, LapLichTraDo, NhapThongTinLichHen } from './pages/cuoc-hen/LapLichHen'
@@ -83,6 +84,11 @@ export default function App() {
               <Route path="dia-diem" element={<QuanLyDiaDiem />} />
               <Route path="danh-muc/dia-diem" element={<Navigate to="/admin/dia-diem" replace />} />
               <Route path="cau-hoi" element={<QuanLyCauHoi />} />
+              <Route path="hoat-dong">
+                <Route index element={<Navigate to="tin-dang" replace />} />
+                <Route path="tin-dang" element={<QuanLyHoatDong />} />
+                <Route path="yeu-cau" element={<QuanLyHoatDong />} />
+              </Route>
               <Route path="danh-muc/cau-hoi" element={<Navigate to="/admin/cau-hoi" replace />} />
             </Route>
           </Route>
