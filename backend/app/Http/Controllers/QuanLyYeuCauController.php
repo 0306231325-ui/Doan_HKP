@@ -68,8 +68,7 @@ class QuanLyYeuCauController extends Controller
             $q->where('tin_dang_id', $filters['tinDangId']);
         }
         if ($request->boolean('nhom')) {
-            // Keep closed claims for history, but hide items with no active claim
-            // from the default work list. The rejection filter remains available.
+    
             if (empty($filters['trangThaiNhom'])) {
                 $q->whereHas('tinDang.yeuCauNhanDo', fn ($yc) => $yc->whereNotIn('trang_thai', ['tu_choi', 'da_huy']));
             }

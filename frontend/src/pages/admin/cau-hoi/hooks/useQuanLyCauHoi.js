@@ -26,16 +26,17 @@ export default function useQuanLyCauHoi() {
   const [loiLuu, datLoiLuu] = useState('')
   const hienThongBao = useThongBaoThaoTac()
   const [thaoTacChoXacNhan, datThaoTacChoXacNhan] = useState(null)
-  const [cauHoiChon, datCauHoiChon] = useState(null)
+  const [lichSuCauHoiChon, datLichSuCauHoiChon] = useState(null)
   const [xemTruoc, datXemTruoc] = useState(false)
   const nutMoHopThoai = useRef(null)
   const daMoHopThoai = useRef(false)
-  const coHopThoai = Boolean(bieuMau || thaoTacChoXacNhan || cauHoiChon || xemTruoc)
+  const coHopThoai = Boolean(bieuMau || thaoTacChoXacNhan || lichSuCauHoiChon || xemTruoc)
   const ketQuaLoc = useMemo(() => locCauHoi(danhSach, danhMucId, tuKhoa, trangThai), [danhSach, danhMucId, tuKhoa, trangThai])
-  const phanTrang = phanTrangDanhSach(ketQuaLoc, trang, 8)
+  const phanTrang = phanTrangDanhSach(ketQuaLoc, trang, 5)
   const tongCauHoi = locCauHoi(danhSach, danhMucId).length
+  const tongCauHoiHoatDong = locCauHoi(danhSach, danhMucId).filter((cau) => cau.dangHoatDong).length
   const gioiHanMoiDanhMuc = nguon.gioiHanMoiDanhMuc
-  const coTheThem = !dangTai && !loiTai && danhMucChon?.dangHoatDong && tongCauHoi < gioiHanMoiDanhMuc
+  const coTheThem = !dangTai && !loiTai && danhMucChon?.dangHoatDong && tongCauHoiHoatDong < gioiHanMoiDanhMuc
 
   useEffect(function napDanhSach() {
     const yeuCau = new AbortController()
@@ -103,7 +104,6 @@ export default function useQuanLyCauHoi() {
   function moSua(cauHoi) {
     if (khoaGui.current || dangTai || loiTai) return
     ghiNhanFocus()
-    datCauHoiChon(null)
     datBieuMau(structuredClone(cauHoi))
     datLoi({})
     datLoiLuu('')
@@ -167,7 +167,7 @@ export default function useQuanLyCauHoi() {
         hienThongBao(data.daThayDoi ? `Đã lưu câu hỏi “${data.data.nhanDangTin}”.` : 'Câu hỏi không có thay đổi.', data.daThayDoi ? 'success' : 'info')
         xoaBoLoc()
         const viTri = locCauHoi(danhSachMoi, data.data.danhMucId).findIndex((muc) => muc.id === data.data.id)
-        datTrang(Math.floor(viTri / 8) + 1)
+        datTrang(Math.floor(viTri / 5) + 1)
         datBieuMau(null)
       } else if (loai === 'xoa') {
         await api.delete(`/admin/cau-hoi/${cauHoi.id}`, { data: { phienBan: cauHoi.phienBan } })
@@ -198,13 +198,13 @@ export default function useQuanLyCauHoi() {
     }
   }
 
-  function moChiTiet(cauHoi) {
+  function moLichSu(cauHoi) {
     ghiNhanFocus()
-    datCauHoiChon(cauHoi)
+    datLichSuCauHoiChon(cauHoi)
   }
 
-  function dongChiTiet() {
-    datCauHoiChon(null)
+  function dongLichSu() {
+    datLichSuCauHoiChon(null)
   }
 
   function moXemTruoc() {
@@ -216,7 +216,7 @@ export default function useQuanLyCauHoi() {
     datXemTruoc(false)
   }
 
-  return { ...phanTrang, dangTai, loiTai, taiLai, dangLuu, danhMuc, dangTaiDanhMuc, loiTaiDanhMuc, taiLaiDanhMuc, danhMucChon, danhSach, cacCauHoi: phanTrang.cacMuc, tongCauHoi, gioiHanMoiDanhMuc, coTheThem, tuKhoa, trangThai, bieuMau, loi, loiLuu, thaoTacChoXacNhan, cauHoiChon, xemTruoc,
+  return { ...phanTrang, dangTai, loiTai, taiLai, dangLuu, danhMuc, dangTaiDanhMuc, loiTaiDanhMuc, taiLaiDanhMuc, danhMucChon, danhSach, cacCauHoi: phanTrang.cacMuc, tongCauHoi, tongCauHoiHoatDong, gioiHanMoiDanhMuc, coTheThem, tuKhoa, trangThai, bieuMau, loi, loiLuu, thaoTacChoXacNhan, lichSuCauHoiChon, xemTruoc,
     doiDanhMuc, doiTuKhoa, doiTrangThai, xoaBoLoc, chuyenTrang, moThem, moSua, dongBieuMau, doiBieuMau, luuCauHoi,
-    moDoiTrangThai, moXoa, dongXacNhanThaoTac, xacNhanThaoTac, moChiTiet, dongChiTiet, moXemTruoc, dongXemTruoc }
+    moDoiTrangThai, moXoa, dongXacNhanThaoTac, xacNhanThaoTac, moLichSu, dongLichSu, moXemTruoc, dongXemTruoc }
 }

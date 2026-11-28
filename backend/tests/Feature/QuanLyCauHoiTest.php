@@ -147,7 +147,7 @@ class QuanLyCauHoiTest extends TestCase
         $this->postJson('/api/admin/cau-hoi', $this->mau($ngung->id))->assertCreated();
     }
 
-    public function test_gioi_han_nam_cau_hoi_moi_danh_muc_tinh_ca_cau_da_an(): void
+    public function test_gioi_han_nam_cau_hoi_moi_danh_muc_chi_tinh_cau_dang_hoat_dong(): void
     {
         $this->actingAs($this->taiKhoan());
         $day = DanhMucDoVat::create(['ten_danh_muc' => 'Điện tử']);
@@ -162,6 +162,7 @@ class QuanLyCauHoiTest extends TestCase
         $this->patchJson('/api/admin/cau-hoi/'.$cau['id'].'/trang-thai', [
             'phienBan' => 1, 'dangHoatDong' => false, 'trangThaiHienTai' => true,
         ])->assertOk();
+        $this->postJson('/api/admin/cau-hoi', $mau)->assertCreated();
         $this->postJson('/api/admin/cau-hoi', $mau)->assertUnprocessable()->assertJsonValidationErrors('danhMucId');
         $ngoaiDanhMuc = $this->postJson('/api/admin/cau-hoi', $this->mau($conCho->id))->assertCreated()->json('data');
         $this->putJson('/api/admin/cau-hoi/'.$ngoaiDanhMuc['id'], [...$mau, 'phienBan' => 1])
@@ -171,7 +172,7 @@ class QuanLyCauHoiTest extends TestCase
         $this->putJson('/api/admin/cau-hoi/'.$cau['id'], [...$suaCauAn, 'danhMucId' => $conCho->id, 'phienBan' => 2])->assertOk();
         $this->postJson('/api/admin/cau-hoi', $mau)->assertCreated();
         $this->getJson('/api/admin/cau-hoi')->assertOk()->assertJsonPath('gioiHanMoiDanhMuc', 5);
-        $this->assertSame(5, $day->cauHoi()->count());
+        $this->assertSame(6, $day->cauHoi()->count());
     }
 
     public function test_cau_rieng_chi_co_van_ban_khong_con_cau_hinh_kieu_nhap(): void

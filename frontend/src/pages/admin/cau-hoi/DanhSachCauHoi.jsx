@@ -1,6 +1,6 @@
 import MenuThaoTac from '../../../components/shared/MenuThaoTac'
 
-export default function DanhSachCauHoi({ cacCauHoi, danhMucChon, coBoLoc, moChiTiet, moSua, moDoiTrangThai, moXoa }) {
+export default function DanhSachCauHoi({ cacCauHoi, danhMucChon, coBoLoc, moLichSu, moSua, moDoiTrangThai, moXoa }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[580px] table-fixed text-left text-sm">
@@ -11,9 +11,10 @@ export default function DanhSachCauHoi({ cacCauHoi, danhMucChon, coBoLoc, moChiT
           {cacCauHoi.length ? cacCauHoi.map((cauHoi) => {
             const coLichSu = cauHoi.coCauTraLoi || cauHoi.phienBan > 1
             return <tr key={cauHoi.id} className="hover:bg-[#fafcfb]">
-              <th scope="row" className="px-5 py-3 sm:px-6"><button type="button" onClick={() => moChiTiet(cauHoi)} className="rounded-lg text-left font-semibold leading-6 break-words text-[#243c30] hover:text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-emerald-700">{cauHoi.nhanDangTin}</button></th>
+              <th scope="row" className="px-5 py-3 sm:px-6"><span className="font-semibold leading-6 break-words text-[#243c30]">{cauHoi.nhanDangTin}</span></th>
               <td className="px-3 py-3"><span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${cauHoi.dangHoatDong ? 'bg-[#eaf6ee] text-emerald-800' : 'bg-gray-100 text-gray-500'}`}>{cauHoi.dangHoatDong ? 'Đang dùng' : 'Ngừng sử dụng'}</span></td>
               <td className="px-3 py-3 text-center"><MenuThaoTac nhan={`Thao tác câu hỏi ${cauHoi.nhanDangTin}`} cacThaoTac={[
+                { id: 'lich_su', nhan: 'Xem lịch sử', khiChon: () => moLichSu(cauHoi) },
                 { id: 'sua', nhan: 'Sửa', khiChon: () => moSua(cauHoi) },
                 { id: 'trang_thai', nhan: cauHoi.dangHoatDong ? 'Ẩn' : 'Mở lại', voHieu: !cauHoi.dangHoatDong && !danhMucChon?.dangHoatDong, khiChon: () => moDoiTrangThai(cauHoi) },
                 { id: 'xoa', nhan: 'Xóa', voHieu: coLichSu, lyDo: coLichSu ? 'Câu hỏi có lịch sử hoặc câu trả lời. Dùng Ẩn để giữ dữ liệu.' : undefined, nguyHiem: true, khiChon: () => moXoa(cauHoi) },

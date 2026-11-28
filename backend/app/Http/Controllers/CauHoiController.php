@@ -24,49 +24,71 @@ class CauHoiController extends Controller
 
     public function them(Request $request): JsonResponse
     {
-        return $this->luu($request);
+        $mau = $this->kiemTraDuLieu($request);
+
+        return DB::transaction(function () use ($mau) {
+            $danhMuc = DanhMucDoVat::orderBy('id')->lockForUpdate()->get();
+            $danhSach = CauHoi::whereNotNull('danh_muc_id')->orderBy('id')->lockForUpdate()->get();
+            $this->kiemTraPhamVi($mau, $danhMuc, null);
+
+            $soCauDangHoatDong = $danhSach->where('danh_muc_id', $mau['danhMucId'])
+                ->where('trang_thai', true)->count();
+            if ($soCauDangHoatDong >= CauHoi::GIOI_HAN_MOI_DANH_MUC) {
+                throw ValidationException::withMessages([
+                    'danhMucId' => 'Mỗi danh mục chỉ được có tối đa '.CauHoi::GIOI_HAN_MOI_DANH_MUC.' câu hỏi đang hoạt động.',
+                ]);
+            }
+
+            $danhSachKiemTraTrung = $danhSach->map(fn ($cau) => [
+                'nhanDangTin' => $cau->noi_dung, 'danhMucId' => $cau->danh_muc_id,
+            ]);
+            $this->kiemTraTrung($mau, $danhSachKiemTraTrung);
+
+            $cau = CauHoi::create([...$this->cacCot($mau), 'trang_thai' => true]);
+            $cau->lichSu()->create(['phien_ban' => 1, 'du_lieu' => $cau->attributesToArray()]);
+
+            return response()->json(['data' => $this->duLieu($cau), 'daThayDoi' => true], 201);
+        }, 3);
     }
 
     public function sua(Request $request, string $id): JsonResponse
     {
-        return $this->luu($request, $id);
-    }
-
-    private function luu(Request $request, ?string $id = null): JsonResponse
-    {
         $mau = $this->kiemTraDuLieu($request);
-        $phienBan = $id === null ? null : $request->validate(['phienBan' => ['required', 'integer', 'min:1']])['phienBan'];
+        $phienBan = $request->validate(['phienBan' => ['required', 'integer', 'min:1']])['phienBan'];
 
         return DB::transaction(function () use ($mau, $id, $phienBan) {
             $danhMuc = DanhMucDoVat::orderBy('id')->lockForUpdate()->get();
             $danhSach = CauHoi::whereNotNull('danh_muc_id')->orderBy('id')->lockForUpdate()->get();
-            $cu = $id === null ? null : $danhSach->firstWhere('id', $id);
-            abort_if($id !== null && ! $cu, 404, 'Không tìm thấy câu hỏi.');
-            if ($cu) {
-                $this->kiemTraBanMoiNhat($cu, (int) $phienBan);
-                abort_if($cu->trang_thai !== $mau['dangHoatDong'], 409, 'Trạng thái câu hỏi đã thay đổi. Vui lòng tải lại.');
-            }
+            $cu = $danhSach->firstWhere('id', $id);
+            abort_if(! $cu, 404, 'Không tìm thấy câu hỏi.');
+            $this->kiemTraBanMoiNhat($cu, (int) $phienBan);
+            abort_if($cu->trang_thai !== $mau['dangHoatDong'], 409, 'Trạng thái câu hỏi đã thay đổi. Vui lòng tải lại.');
             $this->kiemTraPhamVi($mau, $danhMuc, $cu);
-            if ((string) $cu?->danh_muc_id !== (string) $mau['danhMucId']
-                && $danhSach->where('danh_muc_id', $mau['danhMucId'])->count() >= CauHoi::GIOI_HAN_MOI_DANH_MUC) {
+
+            $chuyenDanhMuc = (string) $cu->danh_muc_id !== (string) $mau['danhMucId'];
+            $soCauDangHoatDong = $danhSach->where('danh_muc_id', $mau['danhMucId'])
+                ->where('trang_thai', true)
+                ->reject(fn ($muc) => $muc->id === $cu->id)
+                ->count();
+            if ($chuyenDanhMuc && $mau['dangHoatDong'] && $soCauDangHoatDong >= CauHoi::GIOI_HAN_MOI_DANH_MUC) {
                 throw ValidationException::withMessages([
-                    'danhMucId' => 'Mỗi danh mục chỉ được có tối đa '.CauHoi::GIOI_HAN_MOI_DANH_MUC.' câu hỏi, kể cả câu đã ẩn.',
+                    'danhMucId' => 'Mỗi danh mục chỉ được có tối đa '.CauHoi::GIOI_HAN_MOI_DANH_MUC.' câu hỏi đang hoạt động.',
                 ]);
             }
-            $this->kiemTraTrung($mau, $danhSach->reject(fn ($cau) => $cau->id === $cu?->id)->map(fn ($cau) => ['nhanDangTin' => $cau->noi_dung, 'danhMucId' => $cau->danh_muc_id]));
+
+            $danhSachKiemTraTrung = $danhSach->reject(fn ($cau) => $cau->id === $cu->id)->map(fn ($cau) => [
+                'nhanDangTin' => $cau->noi_dung, 'danhMucId' => $cau->danh_muc_id,
+            ]);
+            $this->kiemTraTrung($mau, $danhSachKiemTraTrung);
+
             $cot = $this->cacCot($mau);
-            if ($cu && collect($cot)->every(fn ($giaTri, $tenCot) => $giaTri == $cu->$tenCot)) {
+            if (collect($cot)->every(fn ($giaTri, $tenCot) => $giaTri == $cu->$tenCot)) {
                 return response()->json(['data' => $this->duLieu($cu), 'daThayDoi' => false]);
             }
-            if ($cu) {
-                $cu->update($cot);
-                $cau = $cu;
-            } else {
-                $cau = CauHoi::create([...$cot, 'trang_thai' => true]);
-            }
-            $cau->lichSu()->create(['phien_ban' => $cu ? (int) $phienBan + 1 : 1, 'du_lieu' => $cau->attributesToArray()]);
+            $cu->update($cot);
+            $cu->lichSu()->create(['phien_ban' => (int) $phienBan + 1, 'du_lieu' => $cu->attributesToArray()]);
 
-            return response()->json(['data' => $this->duLieu($cau), 'daThayDoi' => true], $cu ? 200 : 201);
+            return response()->json(['data' => $this->duLieu($cu), 'daThayDoi' => true]);
         }, 3);
     }
 
@@ -83,6 +105,12 @@ class CauHoiController extends Controller
             }
             if ($cau->trang_thai !== (bool) $mau['dangHoatDong']) {
                 abort_if($cau->trang_thai !== (bool) $mau['trangThaiHienTai'], 409, 'Trạng thái câu hỏi đã thay đổi. Vui lòng tải lại.');
+                if ($mau['dangHoatDong']) {
+                    $soCauDangHoatDong = CauHoi::where('danh_muc_id', $cau->danh_muc_id)->where('trang_thai', true)->count();
+                    if ($soCauDangHoatDong >= CauHoi::GIOI_HAN_MOI_DANH_MUC) {
+                        throw ValidationException::withMessages(['dangHoatDong' => 'Danh mục đã đủ '.CauHoi::GIOI_HAN_MOI_DANH_MUC.' câu hỏi đang hoạt động.']);
+                    }
+                }
                 $cau->update(['trang_thai' => (bool) $mau['dangHoatDong']]);
             }
 
@@ -166,7 +194,8 @@ class CauHoiController extends Controller
             'id' => (string) $ban->id, 'phienBan' => $ban->phien_ban,
             'danhMucId' => $ban->du_lieu['danh_muc_id'] === null ? null : (string) $ban->du_lieu['danh_muc_id'],
             'nhanDangTin' => $ban->du_lieu['noi_dung'],
-            'thuTu' => (int) $ban->du_lieu['thu_tu'], 'dangHoatDong' => (bool) $ban->du_lieu['trang_thai'],
+            'dangHoatDong' => (bool) $ban->du_lieu['trang_thai'],
+            'thoiGian' => $ban->created_at?->format('d/m/Y H:i'),
         ]);
 
         return [
