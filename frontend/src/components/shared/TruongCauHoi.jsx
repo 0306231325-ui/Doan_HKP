@@ -10,7 +10,7 @@ export default function TruongCauHoi({ cauHoi, giaTri, khiThayDoi }) {
 
   return (
     <div>
-      <FormField {...props} as="textarea" rows={3} maxLength={2000} placeholder="Nhập câu trả lời tại đây" />
+      <FormField {...props} as="textarea" rows={3} maxLength={500} placeholder="Nhập câu trả lời tại đây" />
     </div>
   )
 }

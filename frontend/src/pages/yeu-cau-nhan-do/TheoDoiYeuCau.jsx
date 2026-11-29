@@ -45,12 +45,8 @@ export default function TheoDoiYeuCau() {
         .catch(() => { if (!abort.signal.aborted) datNguon({ khoa, loi: 'Không tải được dữ liệu. Vui lòng thử lại.' }) })
     }
     tai()
-    const timer = tab === 'lich-hen' ? window.setInterval(tai, 15000) : null
-    window.addEventListener('focus', tai)
     return () => {
       abort.abort()
-      if (timer !== null) window.clearInterval(timer)
-      window.removeEventListener('focus', tai)
     }
   }, [tab, trang, khoa])
   function chonTab(value) {

@@ -27,12 +27,8 @@ export default function useChiTietYeuCau(id, lanTai = 0) {
     }
 
     tai()
-    const timer = window.setInterval(tai, 15000)
-    window.addEventListener('focus', tai)
     return () => {
       abort.abort()
-      window.clearInterval(timer)
-      window.removeEventListener('focus', tai)
     }
   }, [id, khoa])
 

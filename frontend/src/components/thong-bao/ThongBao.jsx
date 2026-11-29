@@ -64,7 +64,7 @@ export default function ThongBao() {
             </li>)}
           </ul>
         </div>}
-        <div className="border-t border-[#e1eee5] pt-4"><button type="button" onClick={moHopThoaiMoi} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#edf7f0] px-4 py-3 text-sm font-bold text-[#315a43] hover:bg-[#dfefe5] focus-visible:outline-2 focus-visible:outline-emerald-700"><BieuTuong className="h-4 w-4" aria-hidden="true" />{daBat ? 'Đã cho phép thông báo' : biChan ? 'Hướng dẫn bật thông báo' : 'Mời bật thông báo'}</button></div>
+        {!daBat && <div className="border-t border-[#e1eee5] pt-4"><button type="button" onClick={moHopThoaiMoi} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#edf7f0] px-4 py-3 text-sm font-bold text-[#315a43] hover:bg-[#dfefe5] focus-visible:outline-2 focus-visible:outline-emerald-700"><BieuTuong className="h-4 w-4" aria-hidden="true" />{biChan ? 'Hướng dẫn bật thông báo' : 'Mời bật thông báo'}</button></div>}
       </section>}
       {mucChoXoa && <HopThoai
         tieuDe={mucChoXoa.id ? 'Xóa thông báo?' : 'Xóa tất cả thông báo?'}

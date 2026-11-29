@@ -38,7 +38,7 @@ class YeuCauNhanDoController extends Controller
             $request->merge(['cauTraLoi' => json_decode($request->input('cauTraLoi'), true)]);
         }
         $mau = $request->validate([
-            'loiNhan' => ['nullable', 'string', 'max:2000'],
+            'loiNhan' => ['nullable', 'string', 'max:500'],
             'xacNhan' => ['accepted'], 'cauTraLoi' => ['required', 'array', 'max:500'],
             'cauTraLoi.*' => ['required', 'array:id,giaTri'],
             'cauTraLoi.*.id' => ['required', 'integer', 'distinct', 'min:1'],

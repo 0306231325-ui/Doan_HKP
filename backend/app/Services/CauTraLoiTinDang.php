@@ -28,8 +28,8 @@ class CauTraLoiTinDang
         if ($noiDung === '') {
             throw ValidationException::withMessages([$truong => 'Vui lòng trả lời: '.$cau['nhanDangTin']]);
         }
-        if (mb_strlen($noiDung) > 2000) {
-            throw ValidationException::withMessages([$truong => 'Mỗi câu trả lời tối đa 2000 ký tự.']);
+        if (mb_strlen($noiDung) > 500) {
+            throw ValidationException::withMessages([$truong => 'Mỗi câu trả lời tối đa 500 ký tự.']);
         }
         return ['gia_tri_text' => $noiDung];
     }

@@ -10,8 +10,8 @@ test('Câu trả lời nhận văn bản và giữ nguyên cách viết các con
   }
 })
 
-test('Câu trả lời bắt buộc và tối đa 2000 ký tự', () => {
+test('Câu trả lời bắt buộc và tối đa 500 ký tự', () => {
   for (const giaTri of ['', '   ', null, undefined]) assert.match(kiemTraCauTraLoi(cauHoi, giaTri), /Vui lòng trả lời/)
-  assert.equal(kiemTraCauTraLoi(cauHoi, 'a'.repeat(2000)), '')
-  assert.match(kiemTraCauTraLoi(cauHoi, 'a'.repeat(2001)), /2000/)
+  assert.equal(kiemTraCauTraLoi(cauHoi, 'a'.repeat(500)), '')
+  assert.match(kiemTraCauTraLoi(cauHoi, 'a'.repeat(501)), /500/)
 })

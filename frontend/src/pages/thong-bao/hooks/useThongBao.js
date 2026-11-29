@@ -45,24 +45,14 @@ export default function useThongBao() {
         })
     }
 
-    function taiKhiDangXem() {
-      if (document.visibilityState === 'visible') taiThongBao()
-    }
-
     taiLaiHopThu.current = taiThongBao
     taiThongBao()
-    const lichTai = window.setInterval(taiKhiDangXem, 15_000)
     window.addEventListener('thong-bao:cap-nhat', taiThongBao)
-    window.addEventListener('focus', taiKhiDangXem)
-    document.addEventListener('visibilitychange', taiKhiDangXem)
     return function huyHopThu() {
       phien.abort()
       yeuCauTai?.abort()
       taiLaiHopThu.current = null
-      window.clearInterval(lichTai)
       window.removeEventListener('thong-bao:cap-nhat', taiThongBao)
-      window.removeEventListener('focus', taiKhiDangXem)
-      document.removeEventListener('visibilitychange', taiKhiDangXem)
     }
   }, [])
 

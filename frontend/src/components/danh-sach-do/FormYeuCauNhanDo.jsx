@@ -25,7 +25,7 @@ export default function FormYeuCauNhanDo() {
         </section>
 
         <section className="space-y-6 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-8 [&_.form-field]:gap-3 [&_.form-field_label]:text-lg!">
-          <FormField as="textarea" label="Lời nhắn thêm" name="loiNhan" rows={4} maxLength={2000} value={loiNhan} onChange={(suKien) => datLoiNhan(suKien.target.value)} placeholder="Bổ sung chi tiết giúp xác minh đồ vật (không bắt buộc)" className="w-full rounded-xl border border-[#ceded3] bg-white px-4 py-3 text-lg leading-7 text-[#243c30] outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" />
+          <FormField as="textarea" label="Lời nhắn thêm" name="loiNhan" rows={4} maxLength={500} value={loiNhan} onChange={(suKien) => datLoiNhan(suKien.target.value)} placeholder="Bổ sung chi tiết giúp xác minh đồ vật (không bắt buộc)" className="w-full rounded-xl border border-[#ceded3] bg-white px-4 py-3 text-lg leading-7 text-[#243c30] outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" />
           <label className="flex items-start gap-3 text-base leading-7 text-[#315a43]">
             <input type="checkbox" checked={xacNhan} onChange={(suKien) => datXacNhan(suKien.target.checked)} required className="mt-1 h-4 w-4 shrink-0 accent-emerald-800" />
             <span>Tôi xác nhận thông tin cung cấp là đúng và đây là đồ vật của tôi.</span>

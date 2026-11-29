@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Flag } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
@@ -8,7 +8,7 @@ import HopThoai from '../../components/shared/HopThoai'
 
 const cacLyDo = ['Tin giả / sai thông tin', 'Nghi lừa đảo', 'Spam / trùng lặp', 'Nội dung không phù hợp', 'Khác']
 
-export default function BaoCaoTinDang({ tin }) {
+export default function BaoCaoTinDang({ tin, lenhMo = 0, anNut = false }) {
   const { user, loading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -27,6 +27,10 @@ export default function BaoCaoTinDang({ tin }) {
     datLoi('')
     datMo(true)
   }
+
+  useEffect(() => {
+    if (lenhMo > 0) moBaoCao()
+  }, [lenhMo])
 
   async function guiBaoCao(event) {
     event.preventDefault()
@@ -63,7 +67,7 @@ export default function BaoCaoTinDang({ tin }) {
   }
 
   return <>
-    <button type="button" onClick={moBaoCao} disabled={loading || daGui} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#ceded3] bg-white px-4 py-3 text-sm font-semibold text-[#526c5b] hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"><Flag className="h-4 w-4" aria-hidden="true" />{daGui ? 'Đã gửi báo cáo' : 'Báo cáo tin đăng'}</button>
+    {!anNut && <button type="button" onClick={moBaoCao} disabled={loading || daGui} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#ceded3] bg-white px-4 py-3 text-sm font-semibold text-[#526c5b] hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"><Flag className="h-4 w-4" aria-hidden="true" />{daGui ? 'Đã gửi báo cáo' : 'Báo cáo tin đăng'}</button>}
     {daGui && <p role="status" className="text-sm leading-6 text-emerald-800">Báo cáo của bạn đang chờ quản trị viên xem xét.</p>}
     {mo && <HopThoai tieuDe="Báo cáo tin đăng" moTa={`Báo cáo: ${tin.title}. Thông tin người báo cáo chỉ dành cho quản trị viên.`} khiDong={() => { if (!khoaGui.current) datMo(false) }}>
       <form onSubmit={guiBaoCao} className="space-y-5 p-5 sm:p-6" aria-busy={dangGui}>

@@ -4,10 +4,10 @@ import Button from '../../components/shared/Button'
 import HopThoai from '../../components/shared/HopThoai'
 import MenuThaoTac from '../../components/shared/MenuThaoTac'
 import TruongNoiDungTinDang from '../../components/tin-dang/TruongNoiDungTinDang'
+import BaoCaoTinDang from './BaoCaoTinDang'
 import { layNgayVietNam } from '../admin/tong-quan/hooks/xuLyThongKe.js'
 import useThaoTacTinDang from './hooks/useThaoTacTinDang'
 
-const mucToCao = { id: 'to_cao', nhan: 'Tố cáo tin', voHieu: true, lyDo: 'Chưa có chức năng tố cáo tin' }
 const noiDungXacNhan = {
   luu: { tieuDe: 'Xác nhận lưu thay đổi', moTa: 'Bạn có muốn lưu nội dung vừa chỉnh sửa cho tin này?' },
   huy: { tieuDe: 'Bỏ thay đổi?', moTa: 'Nội dung vừa chỉnh sửa sẽ không được lưu.' },
@@ -16,6 +16,7 @@ const noiDungXacNhan = {
 export default function ThaoTacTinDang({ tin, taiLai, hienNutTrucTiep = false, quayLaiKhiXoa }) {
   const { laChuTin, thaoTac, choXacNhan, banSua, loi, lyDoXoa, datLyDoXoa, dangGui, moThaoTac, dongThaoTac, doiTruong, yeuCauLuu, xacNhanThaoTac } = useThaoTacTinDang(tin, taiLai, quayLaiKhiXoa)
   const [ngayToiDa] = useState(() => layNgayVietNam(new Date()))
+  const [lenhMoBaoCao, datLenhMoBaoCao] = useState(0)
   const nutQuayLai = useRef(null)
   const nutHuy = useRef(null)
   const nutLuu = useRef(null)
@@ -25,7 +26,7 @@ export default function ThaoTacTinDang({ tin, taiLai, hienNutTrucTiep = false, q
   const cacThaoTac = laChuTin ? [
     ...(!tin.daHoanTat ? [{ id: 'sua', nhan: 'Sửa tin', khiChon: () => moThaoTac('sua') }] : []),
     { id: 'xoa', nhan: 'Xóa tin', khiChon: () => moThaoTac('xoa'), nguyHiem: true },
-  ] : [mucToCao]
+  ] : [{ id: 'to_cao', nhan: 'Tố cáo tin', khiChon: () => datLenhMoBaoCao((lan) => lan + 1) }]
   const lopNutHuy = 'rounded-xl border border-[#ceded3] px-4 py-2.5 text-sm font-semibold text-[#315a43] hover:bg-emerald-50 disabled:opacity-50'
   const lopNutNguyHiem = 'rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50'
 
@@ -75,6 +76,7 @@ export default function ThaoTacTinDang({ tin, taiLai, hienNutTrucTiep = false, q
           </form>}
         </HopThoai>
       )}
+      {!laChuTin && <BaoCaoTinDang tin={tin} lenhMo={lenhMoBaoCao} anNut />}
       {laChuTin && thaoTac === 'xoa' && (
         <HopThoai tieuDe="Xóa tin này?" moTa={`Tin “${tin.title}” sẽ được gỡ khỏi danh sách công khai.`} khiDong={dongThaoTac}>
           <form onSubmit={(suKien) => { suKien.preventDefault(); xacNhanThaoTac() }} className="space-y-4 p-5 sm:p-6">

@@ -5,7 +5,6 @@ import Button from '../../components/shared/Button'
 import HopThoai from '../../components/shared/HopThoai'
 import KhungThongTin from '../../components/shared/KhungThongTin'
 import ThongBaoTrong from '../../components/shared/ThongBaoTrong'
-import BaoCaoTinDang from './BaoCaoTinDang'
 import LienHeTinDang from './LienHeTinDang'
 import ThaoTacTinDang from './ThaoTacTinDang'
 import useChiTietTinDang from './hooks/useChiTietTinDang'
@@ -134,7 +133,6 @@ export default function ChiTietTinDang() {
                     <CalendarDays size={18} aria-hidden="true" />Tạo lịch hẹn trả đồ
                   </Link>
                 )}
-                <BaoCaoTinDang key={tin.id} tin={tin} />
               </>
             )}
           </div>
