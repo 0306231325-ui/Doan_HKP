@@ -196,7 +196,12 @@ class DangTinController extends Controller
             'tieuDe' => ['required', 'string', 'max:150'],
             'moTa' => ['nullable', 'string', 'max:2000'],
             'ngayXayRa' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Ho_Chi_Minh')->toDateString()],
-            'gioXayRa' => ['nullable', 'date_format:H:i'],
+            'gioXayRa' => ['nullable', 'date_format:H:i', function ($attribute, $value, $fail) {
+                $now = now('Asia/Ho_Chi_Minh');
+                if ($value && $this->input('ngayXayRa') === $now->toDateString() && $value > $now->format('H:i')) {
+                    $fail('Giờ xảy ra không được ở tương lai nếu chọn ngày hôm nay.');
+                }
+            }],
             'diaDiemId' => ['nullable', 'integer', 'min:1'],
             'diaDiemChiTiet' => ['required', 'string', 'max:255'],
         ];

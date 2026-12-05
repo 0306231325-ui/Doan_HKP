@@ -3,6 +3,15 @@ import { laNgayHopLe } from '../../admin/tong-quan/hooks/xuLyThongKe.js'
 
 export const SO_ANH_TOI_DA = 3
 
+export function layGioVietNam() {
+  const cacPhan = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date())
+  const gio = cacPhan.find((phan) => phan.type === 'hour')?.value ?? '00'
+  const phut = cacPhan.find((phan) => phan.type === 'minute')?.value ?? '00'
+  return `${gio}:${phut}`
+}
+
 export function chonAnhDangTin(cacTep, soAnhHienTai) {
   const soChoTrong = Math.max(0, SO_ANH_TOI_DA - soAnhHienTai)
   const anhSeThem = cacTep.slice(0, soChoTrong)
@@ -35,6 +44,7 @@ export function kiemTraTinDang(duLieu, danhMuc, cauHoi, cauTraLoi, homNay) {
   if (!cauHoi.some((muc) => muc.danhMucId === duLieu.danhMucId && muc.dangHoatDong)) return 'Danh mục này chưa có câu hỏi nhận diện. Vui lòng thử lại sau khi danh mục được thiết lập.'
   if (!duLieu.tieuDe?.trim() || duLieu.tieuDe.trim().length > 150) return 'Nhập tiêu đề từ 1 đến 150 ký tự.'
   if (!laNgayHopLe(duLieu.ngayXayRa) || (homNay && duLieu.ngayXayRa > homNay)) return 'Chọn ngày xảy ra hợp lệ, không ở tương lai.'
+  if (homNay && duLieu.ngayXayRa === homNay && duLieu.gioXayRa && duLieu.gioXayRa > layGioVietNam()) return 'Giờ xảy ra không được ở tương lai nếu chọn ngày hôm nay.'
   if (!duLieu.diaDiemChiTiet?.trim() || duLieu.diaDiemChiTiet.trim().length > 255) return 'Nhập vị trí cụ thể, tối đa 255 ký tự.'
   for (const muc of cauHoi) {
     const loiTraLoi = kiemTraCauTraLoi(muc, cauTraLoi[muc.id])
