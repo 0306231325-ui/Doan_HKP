@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CuocHen;
 use App\Models\HinhAnhTinDang;
 use App\Models\TinDang;
 use Carbon\CarbonImmutable;
@@ -24,12 +25,21 @@ class QuanLyTinDangController extends Controller
             $truyVan->where('created_at', '>=', $tuNgay)->where('created_at', '<', $denNgay);
         }
         $dem = $truyVan->selectRaw("COUNT(*) AS tong, COUNT(CASE WHEN loai_tin = 'bao_mat' THEN 1 END) AS mat,
-            COUNT(CASE WHEN loai_tin = 'nhat_duoc' THEN 1 END) AS nhat,
-            COUNT(CASE WHEN loai_tin = 'nhat_duoc' AND trang_thai = 'da_hoan_tat' THEN 1 END) AS tra")->first();
+            COUNT(CASE WHEN loai_tin = 'nhat_duoc' THEN 1 END) AS nhat")->first();
+
+        $banGiao = CuocHen::query()->where('trang_thai', 'da_hoan_tat')
+            ->whereHas('banGiao', fn ($query) => $query->whereNotNull('thoi_gian_ban_giao'));
+        if (isset($loc['tuNgay'], $loc['denNgay'])) {
+            $tuNgay = CarbonImmutable::parse($loc['tuNgay'], 'Asia/Ho_Chi_Minh')->startOfDay()->setTimezone(config('app.timezone'));
+            $denNgay = CarbonImmutable::parse($loc['denNgay'], 'Asia/Ho_Chi_Minh')->addDay()->startOfDay()->setTimezone(config('app.timezone'));
+            $banGiao->whereHas('yeuCauNhanDo.tinDang', fn ($tin) => $tin
+                ->where('created_at', '>=', $tuNgay)->where('created_at', '<', $denNgay));
+        }
+        $banGiao = $banGiao->count();
 
         return response()->json(['data' => [
             'tongTin' => (int) $dem->tong, 'soBaoMat' => (int) $dem->mat,
-            'soNhatDuoc' => (int) $dem->nhat, 'soDaTra' => (int) $dem->tra,
+            'soNhatDuoc' => (int) $dem->nhat, 'soDaTra' => $banGiao,
         ]])->header('Cache-Control', 'private, no-store');
     }
 

@@ -5,7 +5,7 @@ export default function TinhHinhChung({ tongTin, soBaoMat, soNhatDuoc, soDaTra, 
     { nhan: 'Tổng tin đăng', giaTri: tongTin, moTa: 'Tin trong khoảng đã chọn', bieuTuong: Package },
     { nhan: 'Báo mất', giaTri: soBaoMat, moTa: 'Tin đăng tìm đồ thất lạc', bieuTuong: ArrowUpRight },
     { nhan: 'Nhặt được', giaTri: soNhatDuoc, moTa: 'Tin đăng đồ nhặt được', bieuTuong: ArrowDownLeft },
-    { nhan: 'Đã trao trả', giaTri: soDaTra, moTa: 'Đã về với chủ nhân', bieuTuong: CheckCheck },
+    { nhan: 'Đã trao trả', giaTri: soDaTra, moTa: 'Bàn giao hoàn tất của tin trong kỳ', bieuTuong: CheckCheck },
   ]
 
   return (

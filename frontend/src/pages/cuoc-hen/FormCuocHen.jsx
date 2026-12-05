@@ -81,9 +81,9 @@ export default function FormCuocHen({ cacDiaDiem, khiXemLai, khiHuy, giaTriBanDa
           {loiNgay && <p id={maLoi} role="alert" className="mt-2 text-sm text-rose-700">{loiThoiGian.noiDung}</p>}
         </div>
         <div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#243c30]"><Clock3 className="h-4 w-4 text-[#718276]" aria-hidden="true" />Giờ gặp (giờ Việt Nam) <span className="text-red-600" aria-hidden="true">*</span></div>
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#243c30]"><Clock3 className="h-4 w-4 text-[#718276]" aria-hidden="true" />Giờ gặp <span className="text-red-600" aria-hidden="true">*</span></div>
           <div className="grid grid-cols-2 gap-3">
-            <select name="gio" aria-label="Giờ gặp (giờ Việt Nam)" required value={gio} className={`${kieuTruong} chon-gio-hen`} onChange={(event) => datGio(event.target.value)} aria-invalid={loiGio || undefined} aria-describedby={loiGio ? maLoi : undefined}>
+            <select name="gio" aria-label="Giờ gặp" required value={gio} className={`${kieuTruong} chon-gio-hen`} onChange={(event) => datGio(event.target.value)} aria-invalid={loiGio || undefined} aria-describedby={loiGio ? maLoi : undefined}>
               <option value="" disabled>Giờ</option>
               {cacGio.map((muc) => <option key={muc} value={muc} disabled={chonHomNay && muc < gioHienTai}>{muc}</option>)}
             </select>

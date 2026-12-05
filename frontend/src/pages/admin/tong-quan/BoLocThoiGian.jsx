@@ -45,7 +45,7 @@ export default function BoLocThoiGian({ tuNgay, denNgay, homNay, loiKhoangNgay, 
         <CalendarDays className="h-5 w-5 shrink-0 text-emerald-800" aria-hidden="true" />
         <div>
           <h2 className="text-sm font-semibold text-[#243c30]">Khoảng thời gian</h2>
-          <p id="goi-y-khoang-ngay" className="mt-0.5 text-xs text-[#6b7e72]">Thống kê theo ngày đăng tin. Nhập theo dd/mm/yyyy hoặc chọn từ lịch.</p>
+          <p id="goi-y-khoang-ngay" className="mt-0.5 text-xs text-[#6b7e72]">Các chỉ số tính theo những tin được đăng trong khoảng ngày đã chọn. Nhập theo dd/mm/yyyy hoặc chọn từ lịch.</p>
         </div>
       </div>
       <form onSubmit={apDungKhoangNgay} noValidate className="mt-4 border-t border-[#e5ede8] pt-4">

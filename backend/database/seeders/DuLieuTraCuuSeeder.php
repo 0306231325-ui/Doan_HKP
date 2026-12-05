@@ -34,27 +34,35 @@ class DuLieuTraCuuSeeder extends Seeder
                 'trang_thai' => true,
             ]);
 
+            $diaDiemCu = ['Thư viện', 'Khoa Công nghệ thông tin', 'Khoa Kế toán', 'Khoa Kỹ thuật ô tô', 'Nhà xe sinh viên'];
+            foreach ($diaDiemCu as $i => $tenCu) {
+                $mucCu = DiaDiem::where('ten_dia_diem', $tenCu)->first();
+                $tenMoi = 'Dãy '.['A', 'B', 'C', 'D', 'F'][$i];
+                if ($mucCu && ! DiaDiem::where('ten_dia_diem', $tenMoi)->exists()) {
+                    $mucCu->update(['ten_dia_diem' => $tenMoi]);
+                }
+            }
             $diaDiem = [];
-            foreach (['Thư viện', 'Khoa Công nghệ thông tin', 'Khoa Kế toán', 'Khoa Kỹ thuật ô tô', 'Nhà xe sinh viên'] as $ten) {
+            foreach (['Dãy A', 'Dãy B', 'Dãy C', 'Dãy D', 'Dãy F'] as $ten) {
                 $diaDiem[$ten] = DiaDiem::firstOrCreate(['ten_dia_diem' => $ten], ['trang_thai' => true]);
             }
 
             $cacTin = [
-                ['laptop-asus', 'Báo mất laptop ASUS VivoBook màu đen', 'legiahan', 'Đồ điện tử', 'Thư viện',
-                    'bao_mat', '2026-11-05', '09:20', 'Bàn đọc tầng 2', 'Mình để quên laptop sau buổi học nhóm ở thư viện.'],
-                ['the-ve-xe', 'Báo mất thẻ vé xe màu xanh', 'phamduckhang', 'Chìa khóa và vé xe', 'Nhà xe sinh viên',
-                    'bao_mat', '2026-11-04', null, 'Lối ra nhà xe', 'Mình làm rơi thẻ vé xe màu xanh lúc rời nhà xe.'],
-                ['may-tinh-flexio', 'Nhặt được máy tính cầm tay Flexio FX680VN', 'nguyenthaovy', 'Đồ dùng học tập', 'Khoa Kế toán',
-                    'nhat_duoc', '2026-11-05', '10:45', 'Hành lang khoa', 'Mình nhặt được máy tính Flexio màu đen có viền xanh.'],
-                ['the-can-cuoc', 'Nhặt được thẻ căn cước trước phòng máy', 'vohoangnam', 'Giấy tờ', 'Khoa Công nghệ thông tin',
-                    'nhat_duoc', '2026-11-04', null, 'Hành lang trước phòng máy', 'Mình nhặt được thẻ căn cước.'],
-                ['vi-da-den', 'Nhặt được ví da đen gần xưởng thực hành', 'phamduckhang', 'Ví và túi xách', 'Khoa Kỹ thuật ô tô',
-                    'nhat_duoc', '2026-11-03', '15:10', 'Ghế chờ gần xưởng', 'Mình nhặt được ví da đen dạng gập ở khu ghế chờ.'],
+                ['laptop-asus', 'Báo mất laptop ASUS VivoBook màu đen', 'legiahan', 'Đồ điện tử', 'Dãy A',
+                    'bao_mat', '2026-11-05', '09:20', 'Tầng 2, phòng A203', 'Mình để quên laptop sau buổi học tại dãy A.'],
+                ['the-ve-xe', 'Báo mất thẻ vé xe màu xanh', 'phamduckhang', 'Chìa khóa và vé xe', 'Dãy B',
+                    'bao_mat', '2026-11-04', null, 'Sảnh tầng trệt, cửa phía đông', 'Mình làm rơi thẻ vé xe ở dãy B.'],
+                ['may-tinh-flexio', 'Nhặt được máy tính cầm tay Flexio FX680VN', 'nguyenthaovy', 'Đồ dùng học tập', 'Dãy C',
+                    'nhat_duoc', '2026-11-05', '10:45', 'Tầng 1, phòng C102', 'Mình nhặt được máy tính Flexio màu đen có viền xanh tại dãy C.'],
+                ['the-can-cuoc', 'Nhặt được thẻ căn cước tại dãy D', 'vohoangnam', 'Giấy tờ', 'Dãy D',
+                    'nhat_duoc', '2026-11-04', null, 'Hành lang tầng 2', 'Mình nhặt được thẻ căn cước tại dãy D.'],
+                ['vi-da-den', 'Nhặt được ví da đen tại dãy F', 'phamduckhang', 'Ví và túi xách', 'Dãy F',
+                    'nhat_duoc', '2026-11-03', '15:10', 'Tầng trệt, khu ghế chờ', 'Mình nhặt được ví da đen dạng gập tại dãy F.'],
             ];
 
             foreach ($cacTin as [$slug, $tieuDe, $tenEmail, $tenDanhMuc, $tenDiaDiem, $loaiTin, $ngay, $gio, $chiTiet, $moTa]) {
                 $nguoiDang = NguoiDung::withTrashed()->where('email', $tenEmail.'@caothang.edu.vn')->firstOrFail();
-                $tin = TinDang::withTrashed()->firstOrCreate(['slug' => 'mau-tra-cuu-'.$slug], [
+                $tin = TinDang::withTrashed()->updateOrCreate(['slug' => 'mau-tra-cuu-'.$slug], [
                     'nguoi_dung_id' => $nguoiDang->id,
                     'danh_muc_id' => $danhMuc[$tenDanhMuc]->id,
                     'dia_diem_id' => $diaDiem[$tenDiaDiem]->id,
